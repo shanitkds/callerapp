@@ -1,0 +1,5 @@
+{
+  "API_BASE_URL": "https://13.63.58.135/api",
+  "WS_URL": "wss://13.63.58.135/ws/calls/",
+  "ENV": "prod"
+}
