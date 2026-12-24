@@ -361,29 +361,23 @@ void main() {
       expect(find.text('Asked for the fee structure'), findsOneWidget);
     });
 
-    testWidgets('opened during the call: filled in now, saved once the call has ended', (tester) async {
+    testWidgets('opened during the call: can be saved right away without waiting for the call to end',
+        (tester) async {
       await h.start(tester, user: staffUser);
       final ongoing = pendingCall(lead: const CallLead(id: 30, name: 'Priya Nair'), status: 'ANSWERED');
       stubComplete(ongoing);
       stubLeadDetail(priya);
-      when(() => h.calls.get(ongoing.uniqueCallId)).thenAnswer((_) async => ongoing);
 
       await open(tester, AppRoutes.callComplete(ongoing.uniqueCallId), extra: ongoing);
-      expect(find.text('The call is still going. You can fill this in now and save once it ends.'), findsOneWidget);
+      expect(find.text('Call in progress'), findsOneWidget);
+      expect(find.text('The call is still going. You can fill this in now and save once it ends.'), findsNothing);
 
       await chooseResult(tester, 'Interested');
       await tester.enterText(field('Notes'), 'Asked about fees');
       await tester.tap(find.text('Save call record'));
       await tester.pumpAndSettle();
-      expect(find.textContaining("The call hasn't ended yet"), findsOneWidget);
-      verifyNever(() => h.calls.complete(any(), any()));
 
-      // The call ends; the next save goes through with what was typed.
-      when(() => h.calls.get(ongoing.uniqueCallId)).thenAnswer((_) async => pendingCall(
-            lead: const CallLead(id: 30, name: 'Priya Nair'),
-          ));
-      await tester.tap(find.text('Save call record'));
-      await tester.pumpAndSettle();
+      verifyNever(() => h.calls.get(any()));
       final form = verify(() => h.calls.complete(ongoing.uniqueCallId, captureAny())).captured.single as CallCompletion;
       expect(form.toJson()['notes'], 'Asked about fees');
       expect(find.text('Call record saved.'), findsOneWidget);
@@ -487,8 +481,8 @@ void main() {
       await tester.enterText(field('Phone number'), '9822223333');
       await tester.tap(find.text('Add detail'));
       await tester.pumpAndSettle();
-      await tester.enterText(field('Key'), 'Father Name');
-      await tester.enterText(field('Value'), 'Abdul Rahman');
+      await tester.enterText(field('Title'), 'Father Name');
+      await tester.enterText(field('Details'), 'Abdul Rahman');
 
       final saveBtn = find.descendant(of: find.byType(Form), matching: find.text('Add customer'));
       await tester.ensureVisible(saveBtn);

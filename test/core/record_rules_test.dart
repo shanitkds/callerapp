@@ -33,18 +33,24 @@ void main() {
   });
 
   group('canCompleteCall', () {
-    test('only the staff member who handled an ended call', () {
-      for (final status in ['FORM_PENDING', 'DISCONNECTED', 'MISSED', 'REJECTED']) {
+    test('only the staff member who handled the call, including during the call', () {
+      for (final status in ['RINGING', 'ANSWERED', 'FORM_PENDING', 'DISCONNECTED', 'MISSED', 'REJECTED']) {
         expect(RecordRules.canCompleteCall(userId: 7, callStaffId: 7, callStatus: status), isTrue, reason: status);
       }
       expect(RecordRules.canCompleteCall(userId: 1, callStaffId: 7, callStatus: 'FORM_PENDING'), isFalse);
       expect(RecordRules.canCompleteCall(userId: 7, callStaffId: null, callStatus: 'FORM_PENDING'), isFalse);
     });
 
-    test('not while ringing or answered, and not twice', () {
-      for (final status in ['RINGING', 'ANSWERED', 'COMPLETED']) {
-        expect(RecordRules.canCompleteCall(userId: 7, callStaffId: 7, callStatus: status), isFalse, reason: status);
-      }
+    test('not after it is completed', () {
+      expect(RecordRules.canCompleteCall(userId: 7, callStaffId: 7, callStatus: 'COMPLETED'), isFalse);
     });
+  });
+
+  test('isCallInProgress is true only while ringing or answered', () {
+    expect(RecordRules.isCallInProgress('RINGING'), isTrue);
+    expect(RecordRules.isCallInProgress('ANSWERED'), isTrue);
+    for (final status in ['FORM_PENDING', 'DISCONNECTED', 'MISSED', 'REJECTED', 'COMPLETED']) {
+      expect(RecordRules.isCallInProgress(status), isFalse, reason: status);
+    }
   });
 }

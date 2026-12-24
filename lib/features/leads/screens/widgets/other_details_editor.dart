@@ -142,7 +142,7 @@ class OtherDetailsEditor extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
-                  'Optional. Add extra details such as Father Name, Mother Name, etc.',
+                  'Optional. Add extra details such as Testimonial, Father Name, etc.',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
@@ -193,15 +193,15 @@ class _DetailRowTile extends StatelessWidget {
         Expanded(
           flex: 2,
           child: AppTextField(
-            label: 'Key',
+            label: 'Title',
             controller: row.keyController,
-            hint: 'e.g. Father Name',
+            hint: 'e.g. Testimonial',
             textInputAction: TextInputAction.next,
             onChanged: (_) => onChanged?.call(),
             validator: (value) {
               final text = value?.trim() ?? '';
-              if (text.isEmpty) return 'Enter a key.';
-              if (controller._isDuplicateKey(row.rowId, text)) return 'Duplicate key.';
+              if (text.isEmpty) return 'Enter a title.';
+              if (controller._isDuplicateKey(row.rowId, text)) return 'Duplicate title.';
               return null;
             },
           ),
@@ -210,13 +210,13 @@ class _DetailRowTile extends StatelessWidget {
         Expanded(
           flex: 3,
           child: AppTextField(
-            label: 'Value',
+            label: 'Details',
             controller: row.valueController,
-            hint: 'Enter value',
+            hint: 'Enter details',
             textInputAction: TextInputAction.next,
             onChanged: (_) => onChanged?.call(),
             validator: (value) {
-              if ((value?.trim() ?? '').isEmpty) return 'Enter a value.';
+              if ((value?.trim() ?? '').isEmpty) return 'Enter details.';
               return null;
             },
           ),

@@ -38,9 +38,9 @@ import 'widgets/earlier_calls.dart';
 ///   saved with the call.
 /// * Then the result, notes and an optional follow-up for this call.
 ///
-/// It can be filled in while the call is still going; it is saved once the
-/// call has ended. Saving completes this call's own record; earlier calls are
-/// never changed.
+/// It can be filled in and saved while the call is still going or after it
+/// ends. Saving completes this call's own record; earlier calls are never
+/// changed.
 class PostCallFormScreen extends StatefulWidget {
   const PostCallFormScreen({super.key, required this.uniqueCallId, this.initial});
 
@@ -209,11 +209,10 @@ class _PostCallFormScreenState extends State<PostCallFormScreen> {
     };
   }
 
-  /// The call is still ringing or in progress: the form can be filled in but
-  /// not saved yet.
+  /// The call is still ringing or in progress (shown in the title; saving is allowed).
   bool get _callOngoing {
     final call = _call;
-    return call != null && call.callStatus != 'COMPLETED' && !RecordRules.isCallOpenForForm(call.callStatus);
+    return call != null && RecordRules.isCallInProgress(call.callStatus);
   }
 
   /// Suggests existing customers on the caller's number.
@@ -263,9 +262,6 @@ class _PostCallFormScreenState extends State<PostCallFormScreen> {
     if (!valid || _followUpError != null) return;
     FocusScope.of(context).unfocus();
 
-    if (_callOngoing && !await _callHasEnded()) return;
-    if (!mounted) return;
-
     final call = _call!;
     final leadId = _existingLeadId;
     final changes = leadId == null ? const <String, dynamic>{} : _customerChanges();
@@ -311,28 +307,6 @@ class _PostCallFormScreenState extends State<PostCallFormScreen> {
     }
   }
 
-  /// Checks with the server whether the call has ended since the form opened.
-  Future<bool> _callHasEnded() async {
-    const waitMessage = "The call hasn't ended yet. Save again once it ends; what you entered is kept.";
-    setState(() => _isSaving = true);
-    try {
-      final fresh = await context.read<CallProvider>().fetch(widget.uniqueCallId);
-      if (!mounted) return false;
-      setState(() => _call = fresh);
-      if (fresh.callStatus == 'COMPLETED') return false; // the build shows "already complete"
-      if (!RecordRules.isCallOpenForForm(fresh.callStatus)) {
-        setState(() => _formError = waitMessage);
-        return false;
-      }
-      return true;
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _formError = e.isNetworkError ? waitMessage : e.message);
-      return false;
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
-  }
-
   Future<void> _handleError(ApiException e) async {
     switch (e.code) {
       case ApiErrorCode.leadModified:
@@ -364,7 +338,7 @@ class _PostCallFormScreenState extends State<PostCallFormScreen> {
             break;
         }
       case ApiErrorCode.invalidCallTransition:
-        setState(() => _formError = 'This call has not ended yet, so its record cannot be completed.');
+        setState(() => _formError = e.message);
       default:
         setState(() {
           _fieldErrors = e.fieldErrors;
@@ -406,13 +380,6 @@ class _PostCallFormScreenState extends State<PostCallFormScreen> {
             padding: AppSpacing.screen,
             children: [
               _CallSummary(call: call),
-              if (_callOngoing) ...[
-                const SizedBox(height: AppSpacing.md),
-                const MessageBanner(
-                  message: 'The call is still going. You can fill this in now and save once it ends.',
-                  type: MessageBannerType.info,
-                ),
-              ],
               if (_notice != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 MessageBanner(message: _notice!, type: MessageBannerType.info),

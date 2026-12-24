@@ -178,9 +178,9 @@ class _CallDetailScreenState extends State<CallDetailScreen> {
           )
         else if (canComplete)
           AppButton(
-            label: RecordRules.isCallOpenForForm(call.callStatus)
-                ? 'Complete call record'
-                : 'Add customer details & notes',
+            label: RecordRules.isCallInProgress(call.callStatus)
+                ? 'Add customer details & notes'
+                : 'Complete call record',
             icon: Icons.edit_note,
             onPressed: _complete,
           )
@@ -189,9 +189,9 @@ class _CallDetailScreenState extends State<CallDetailScreen> {
             child: ListTile(
               leading: const Icon(Icons.hourglass_empty),
               title: Text(
-                RecordRules.isCallOpenForForm(call.callStatus)
-                    ? 'Waiting for ${call.staff?.name ?? 'the attending staff member'} to complete it.'
-                    : 'The call is still in progress.',
+                RecordRules.isCallInProgress(call.callStatus)
+                    ? 'The call is still in progress.'
+                    : 'Waiting for ${call.staff?.name ?? 'the attending staff member'} to complete it.',
               ),
             ),
           ),

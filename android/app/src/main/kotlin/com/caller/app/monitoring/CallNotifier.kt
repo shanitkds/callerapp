@@ -51,7 +51,7 @@ object CallNotifier {
             .setStyle(Notification.BigTextStyle().bigText(card.lines.joinToString("\n") { it.text }.ifEmpty { first }))
             // Tapping opens this call's page, like the caller card's "Open": new
             // caller → enter their details; saved customer → check them and see
-            // earlier calls. Filled in during the call, saved once it ends.
+            // earlier calls. Can be filled in and saved during the call.
             .setContentIntent(openRoute(context, card.openRoute))
             .setCategory(Notification.CATEGORY_STATUS)
             .setOnlyAlertOnce(true)
